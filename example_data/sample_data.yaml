@@ -1,0 +1,28 @@
+pipeline_name: customer_orders_etl
+description: Daily ETL that loads customer and order data into the warehouse.
+owner: data-eng-team@company.com
+schedule: "0 2 * * *"
+
+stages:
+  - name: extract_customers
+    type: extract
+    input: postgres.customers
+    output: raw.customers
+
+  - name: extract_orders
+    type: extract
+    input: postgres.orders
+    output: raw.orders
+
+  - name: transform_orders
+    type: transform
+    input: raw.orders
+    output: curated.order_summary
+    transformations:
+      - "filter: removed cancelled orders"
+      - "aggregate: total order amount per customer"
+
+  - name: load_to_dw
+    type: load
+    input: curated.order_summary
+    output: warehouse.orders
